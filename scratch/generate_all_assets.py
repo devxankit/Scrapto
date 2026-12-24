@@ -5,6 +5,8 @@ import os
 import io
 from PIL import Image
 
+import utils.transport
+import utils.session
 ASSETS_DIR = r"E:\Appzeto Projects\scrapto\assets"
 os.makedirs(ASSETS_DIR, exist_ok=True)
 

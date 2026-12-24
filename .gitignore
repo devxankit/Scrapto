@@ -9,3 +9,4 @@ replay_pid*.log
 
 # Play Store release bundles (signed AABs)
 playstore/
+config.bat

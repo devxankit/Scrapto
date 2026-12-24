@@ -28,9 +28,12 @@ export type Plan = {
   maxPickups: number | null;
   maxMarketplaceRequests: number | null;
   isPopular?: boolean;
-  type: 'general' | 'market_price';
+  type: 'general';
   image?: string;
 };
+
+/** Admin plan names often already end in "Plan"; avoid "Pro Plan plan". */
+export const planTitle = (name?: string) => (!name ? 'Your plan' : /plan$/i.test(name.trim()) ? name.trim() : `${name.trim()} plan`);
 
 export type Subscription = {
   status: 'active' | 'expired' | 'cancelled' | 'none';
@@ -54,7 +57,6 @@ export type Partner = {
   rating?: number;
   kyc: { status: KycStatus; aadhaarLast4?: string; submittedAt?: string; verifiedAt?: string; rejectionReason?: string; licenseUrl?: string | null };
   subscription: Subscription;
-  marketSubscription?: Subscription;
   liveLocation?: LatLng;
   createdAt?: string;
 };
@@ -81,6 +83,7 @@ type Store = {
   updateProfile: (p: Partial<Pick<Partner, 'name' | 'email' | 'city' | 'services' | 'vehicleInfo'>>) => Promise<void>;
   setOnline: (on: boolean) => Promise<void>;
   logout: () => Promise<void>;
+  deleteAccount: (forfeitBalance: boolean) => Promise<void>;
   resetDemo: () => Promise<void>;
   prices: Price[];
   /** Where the partner is (GPS, or the demo point when GPS is off). */
@@ -239,14 +242,21 @@ export function AppStoreProvider({ children }: { children: React.ReactNode }) {
     await signedOut();
   }, [signedOut, user?.isOnline]);
 
+  /** Erases the account on the server, then signs out. Rejects with code WALLET_BALANCE when money is left. */
+  const deleteAccount = useCallback(async (forfeitBalance: boolean) => {
+    await api('/auth/delete-account', { method: 'POST', body: { confirm: 'DELETE', forfeitBalance } });
+    await stopPush();
+    await signedOut();
+  }, [signedOut]);
+
   const resetDemo = useCallback(async () => {
     await resetMock();
     await signedOut();
   }, [signedOut]);
 
   const value = useMemo<Store>(
-    () => ({ ready, user, lang, setLang, requestOtp, registerUser, verifyOtp, refreshMe, updateProfile, setOnline, logout, resetDemo, prices, here, locate }),
-    [ready, user, lang, setLang, requestOtp, registerUser, verifyOtp, refreshMe, updateProfile, setOnline, logout, resetDemo, prices, here, locate],
+    () => ({ ready, user, lang, setLang, requestOtp, registerUser, verifyOtp, refreshMe, updateProfile, setOnline, logout, deleteAccount, resetDemo, prices, here, locate }),
+    [ready, user, lang, setLang, requestOtp, registerUser, verifyOtp, refreshMe, updateProfile, setOnline, logout, deleteAccount, resetDemo, prices, here, locate],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

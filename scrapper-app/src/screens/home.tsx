@@ -12,7 +12,7 @@ import { IconBadge, unitOf } from '../components/brand';
 import { colors, radius, shadow } from '../theme';
 import { api } from '../api/client';
 import { useQuery } from '../hooks/useQuery';
-import { useStore, type Plan } from '../store/AppStore';
+import { planTitle, useStore, type Plan } from '../store/AppStore';
 import { categoryMeta, cleaningName, images, isCleaning } from '../data/catalog';
 import { ago, agoLabel, dateLabel, firstName, greeting, inr, qty, catName, slotLabel, slotParts } from '../utils/format';
 import { Alert } from '../i18n/Alert';
@@ -205,15 +205,6 @@ export function DashboardScreen() {
               <T size={13} color={colors.ink2} numberOfLines={1}>{itemsLine(next.scrapItems)}</T>
             </Card>
           ) : null}
-
-          <Card onPress={() => nav.navigate('Plans')} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <IconBadge tone="gold"><ShieldCheck size={18} color={colors.goldText} /></IconBadge>
-            <View style={{ flex: 1 }}>
-              <T size={14} w="extrabold">Market-price alerts</T>
-              <T size={12} color={colors.muted}>{user?.marketSubscription?.status === 'active' ? 'Market-price alerts are on' : 'Add market-price alerts for ₹99/mo'}</T>
-            </View>
-            <ChevronRight size={18} color={colors.faint} />
-          </Card>
         </View>
       </ScrollView>
     </Screen>
@@ -240,7 +231,7 @@ function PlansStrip({ sub, left }: { sub: any; left: number }) {
           <Crown size={18} color={urgent ? colors.white : colors.green200} />
         </View>
         <View style={{ flex: 1 }}>
-          <T size={14} w="extrabold" color={colors.white}>{active ? `${sub.plan?.name ?? 'Plan'} plan · ${left} ${left === 1 ? 'day' : 'days'} left` : 'Get a plan to start earning'}</T>
+          <T size={14} w="extrabold" color={colors.white}>{active ? `${planTitle(sub.plan?.name)} · ${left} ${left === 1 ? 'day' : 'days'} left` : 'Get a plan to start earning'}</T>
           <T size={12} color={urgent ? '#F6D58E' : colors.nightText} numberOfLines={1}>{active ? (left <= 5 ? 'Renew now to keep receiving pickups' : 'Upgrade for more pickups and bulk lots') : 'An active plan is needed to go online'}</T>
         </View>
         <T size={13} w="bold" color={colors.green200}>All plans ›</T>

@@ -163,7 +163,7 @@ export function LoginScreen({ navigation }: P<'Login'>) {
             </View>
             <View>
               <T size={13} w="extrabold">KYC-verified collectors</T>
-              <T size={11} w="semibold" color={colors.muted}>★ 4.8 average rating</T>
+              <T size={11} w="semibold" color={colors.muted}>Identity checked by our team</T>
             </View>
           </View>
           <View style={{ position: 'absolute', left: 24, right: 24, bottom: 46, gap: 12 }}>
@@ -212,8 +212,7 @@ export function LoginScreen({ navigation }: P<'Login'>) {
           </View>
           <Button label={t('phone.getOtp')} disabled={!valid} loading={busy} onPress={submit} iconRight={<ArrowRight size={18} color={valid ? colors.white : colors.disabledText} strokeWidth={2.6} />} />
           <View style={{ flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', gap: 6 }}>
-            <T size={12} color={colors.muted}>Are you a scrap collector?</T>
-            <T size={12} w="extrabold" color={colors.primary}>Get Scraptox Partner →</T>
+            <T size={12} color={colors.muted}>Are you a scrap collector? Use the Scraptox Partner app.</T>
           </View>
           <T size={11} color={colors.disabledText} center lh={16}>
             By continuing you agree to our{' '}

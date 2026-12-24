@@ -217,8 +217,7 @@ export function LoginScreen({ navigation }: P<'Login'>) {
           </View>
           <Button variant="deep" label={t('phone.getOtp')} disabled={!valid} loading={busy} onPress={submit} iconRight={<ArrowRight size={18} color={valid ? colors.white : colors.disabledText} strokeWidth={2.6} />} />
           <View style={{ flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', gap: 6 }}>
-            <T size={12} color={colors.muted}>Want to sell your scrap?</T>
-            <T size={12} w="extrabold" color={colors.primary}>Get the Scraptox app →</T>
+            <T size={12} color={colors.muted}>Want to sell your scrap? Use the Scraptox app.</T>
           </View>
           <T size={11} color={colors.disabledText} center lh={16}>
             By continuing you agree to our{' '}

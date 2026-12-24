@@ -17,6 +17,7 @@ const Footer = () => {
             title: 'Policies',
             links: [
                 { label: 'Privacy Policy', path: '/privacy-policy' },
+                { label: 'Delete Account', path: '/delete-account' },
                 { label: 'Terms & Conditions', path: '/terms-conditions' },
                 { label: 'Refund Policy', path: '/refund-policy' },
             ]

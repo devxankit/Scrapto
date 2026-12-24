@@ -16,7 +16,7 @@ import { SellCategoryScreen, SellPhotosScreen, SellWeightScreen, SellAddressScre
 import { RequestsScreen, OrderScreen, ReviewScreen, MyReviewsScreen } from '../screens/orders';
 import { ChatsScreen, ChatThreadScreen } from '../screens/chat';
 import { WalletScreen, WithdrawScreen, CouponsScreen } from '../screens/wallet';
-import { ProfileScreen, EditProfileScreen, AddressesScreen, AddressFormScreen, ReferScreen, LeaderboardScreen, HelpScreen, LegalScreen, SettingsLanguageScreen } from '../screens/profile';
+import { ProfileScreen, EditProfileScreen, AddressesScreen, AddressFormScreen, ReferScreen, LeaderboardScreen, HelpScreen, LegalScreen, DeleteAccountScreen, SettingsLanguageScreen } from '../screens/profile';
 import { CleaningScreen, CleaningBookScreen } from '../screens/cleaning';
 
 export type TabParams = { Home: undefined; Requests: undefined; Sell: undefined; Refer: undefined; Profile: undefined };
@@ -50,6 +50,7 @@ export type RootParams = {
   Leaderboard: undefined;
   Help: undefined;
   Legal: { kind: 'terms' | 'privacy' };
+  DeleteAccount: undefined;
   SettingsLanguage: undefined;
   Cleaning: undefined;
   CleaningBook: { serviceId: string };
@@ -170,6 +171,7 @@ export default function RootNavigator() {
             <Stack.Screen name="Leaderboard" component={LeaderboardScreen} />
             <Stack.Screen name="Help" component={HelpScreen} />
             <Stack.Screen name="Legal" component={LegalScreen} />
+            <Stack.Screen name="DeleteAccount" component={DeleteAccountScreen} />
             <Stack.Screen name="SettingsLanguage" component={SettingsLanguageScreen} />
             <Stack.Screen name="Cleaning" component={CleaningScreen} />
             <Stack.Screen name="CleaningBook" component={CleaningBookScreen} />

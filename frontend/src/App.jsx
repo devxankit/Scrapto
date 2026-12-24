@@ -8,6 +8,7 @@ import './App.css';
 
 // Shared Public Pages
 import PrivacyPolicy from './modules/shared/pages/PrivacyPolicy';
+import DeleteAccount from './modules/shared/pages/DeleteAccount';
 import RefundPolicy from './modules/shared/pages/RefundPolicy';
 import AboutUs from './modules/shared/pages/AboutUs';
 import ContactUs from './modules/shared/pages/ContactUs';
@@ -72,6 +73,7 @@ function App() {
           <Routes>
             {/* Public Shared Pages */}
             <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+            <Route path="/delete-account" element={<DeleteAccount />} />
             <Route path="/terms-conditions" element={<SharedTerms />} />
             <Route path="/refund-policy" element={<RefundPolicy />} />
             <Route path="/about-us" element={<AboutUs />} />

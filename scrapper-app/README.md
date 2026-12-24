@@ -9,7 +9,7 @@ It is a rebuild of `frontend/src/modules/scrapper` as a native Android app, with
 
 | | |
 |---|---|
-| Package | `com.scrapto.partner` · app name **Scraptox Partner** |
+| Package | `com.scraptox.partner` · app name **Scraptox Partner** |
 | Stack | React Native CLI 0.87.1 (New Architecture, Hermes), TypeScript, React Navigation 7 |
 | Look | Plus Jakarta Sans, tokens in `src/theme/index.ts` (the same as the customer app) |
 | Languages | 13 (en, hi, bn, mr, te, ta, gu, ur, kn, or, ml, pa, as) via i18next plus the auto-translating `T` (Driver Finder setup) |
@@ -94,10 +94,10 @@ The APK is written to `android/app/build/outputs/apk/release/app-release.apk`. C
 
 ### Signing: back these up
 
-- `android/app/scraptox-partner-upload.keystore` and `android/keystore.properties` (passwords). Both are git-ignored.
+- `android/app/scraptox-partner-2026-upload.keystore` and `android/keystore.properties` (passwords). Both are git-ignored.
 - This key is separate from the customer app's key. Every Play Store update of Scraptox Partner must be signed with it. **Copy both somewhere safe outside this PC.**
 - A release build stops with an error if `keystore.properties` is missing, so it can never fall back to the debug key.
-- `android/secrets.properties` holds `MAPS_API_KEY` (git-ignored). The key must allow the Android Maps SDK for `com.scrapto.partner`.
+- `android/secrets.properties` holds `MAPS_API_KEY` (git-ignored). The key must allow the Android Maps SDK for `com.scraptox.partner`.
 
 ## Icons
 

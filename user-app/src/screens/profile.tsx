@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from 'react';
-import { FlatList, ScrollView, Share, StatusBar, View } from 'react-native';
+import { FlatList, Linking, ScrollView, Share, StatusBar, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
-import { Bell, Briefcase, ChevronRight, CircleHelp, Copy, FileText, Gift, Globe, House, LifeBuoy, LocateFixed, LogOut, MapPin, MapPinned, RotateCcw, Share2, Sparkles, Star, Trophy, Users, Wallet } from 'lucide-react-native';
+import { Bell, Briefcase, ChevronRight, CircleHelp, Copy, FileText, Gift, Globe, House, LifeBuoy, LocateFixed, LogOut, MapPin, MapPinned, RotateCcw, Share2, Sparkles, Star, Trash2, Trophy, Users, Wallet } from 'lucide-react-native';
 import T from '../components/T';
 import Pressable from '../components/Pressable';
-import { AppBar, Avatar, BottomBar, Button, Card, Chip, DemoNote, EmptyState, Field, ListRow, Loading, Screen, Tag, Toggle } from '../components/ui';
+import { AppBar, Avatar, BottomBar, Button, Card, CheckBox, Chip, DemoNote, EmptyState, Field, ListRow, Loading, Screen, Tag, Toggle } from '../components/ui';
 import { IconBadge } from '../components/brand';
 import { AddressCard } from './sell';
 import { SettingsLanguagePicker } from './auth';
@@ -46,6 +46,7 @@ export function ProfileScreen() {
     { label: 'Language', meta: langName, Icon: Globe, go: () => nav.navigate('SettingsLanguage') },
     { label: 'Help & support', Icon: LifeBuoy, go: () => nav.navigate('Help') },
     { label: 'Terms & privacy', Icon: FileText, go: () => nav.navigate('Legal', { kind: 'terms' }) },
+    { label: 'Delete account', Icon: Trash2, go: () => nav.navigate('DeleteAccount') },
   ];
 
   return (
@@ -493,6 +494,59 @@ export function HelpScreen({ navigation }: P<'Help'>) {
   );
 }
 
+/* --------------------------------------------------------- Delete account */
+
+export function DeleteAccountScreen({ navigation }: { navigation: { goBack: () => void } }) {
+  const { deleteAccount } = useStore();
+  const [agree, setAgree] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  const remove = async (forfeitBalance = false) => {
+    setBusy(true);
+    try {
+      await deleteAccount(forfeitBalance);
+      Alert.alert('Account deleted', 'Your account and personal data have been deleted.');
+    } catch (e: any) {
+      setBusy(false);
+      if (e?.code === 'WALLET_BALANCE') {
+        Alert.alert('Money left in your wallet', 'Withdraw it first. If you delete your account now, you lose this money.', [
+          { text: 'Keep my account', style: 'cancel', onPress: () => navigation.goBack() },
+          { text: 'Delete and lose the money', style: 'destructive', onPress: () => remove(true) },
+        ]);
+      } else {
+        Alert.alert('Could not delete your account', e?.message);
+      }
+    }
+  };
+
+  return (
+    <Screen>
+      <AppBar title="Delete account" />
+      <ScrollView contentContainerStyle={{ padding: 12, gap: 10 }}>
+        <Card style={{ gap: 8 }}>
+          <T size={15} w="extrabold">What gets deleted</T>
+          <T size={13} color={colors.ink2} lh={20}>Your name, phone number, email, saved addresses, bank details, pickup photos, chats, support tickets and notifications.</T>
+        </Card>
+        <Card style={{ gap: 8 }}>
+          <T size={15} w="extrabold">What we keep</T>
+          <T size={13} color={colors.ink2} lh={20}>Order amounts, payments, wallet entries and withdrawals, because tax and accounting law requires them. Your name, phone number and address are removed from your account and orders.</T>
+        </Card>
+        <Pressable onPress={() => setAgree((v) => !v)} accessibilityRole="checkbox" accessibilityState={{ checked: agree }} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 8 }}>
+          <CheckBox on={agree} />
+          <T size={13} color={colors.ink2} lh={19} style={{ flex: 1 }}>I understand that this cannot be undone.</T>
+        </Pressable>
+        <Button
+          label="Delete my account"
+          variant="danger"
+          disabled={!agree}
+          loading={busy}
+          onPress={() => Alert.alert('Delete your account?', 'This cannot be undone.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: () => remove() }])}
+        />
+      </ScrollView>
+    </Screen>
+  );
+}
+
 /* ------------------------------------------------------------------ Legal */
 
 const TERMS = `Scraptox connects you with verified scrap collectors. Rates shown in the app apply on the day of pickup. The final amount is based on the weight measured on the collector's digital scale at your door.
@@ -503,23 +557,30 @@ Payments for pickups are credited to your Scraptox wallet. Withdrawals to UPI or
 
 Do not hand over hazardous waste. Collectors may refuse items that are unsafe to transport.
 
-[FULL TERMS TO BE PROVIDED BY SCRAPTOX]`;
+Scraptox connects you with independent collectors. Give correct details about your scrap and your address. We can suspend accounts that give false information or misuse the service.`;
 
-const PRIVACY = `We collect your name, mobile number, addresses and pickup photos to arrange pickups and payments. Your location is used to match nearby collectors and to show live tracking.
+const PRIVACY = `We collect your name, mobile number, email, addresses, pickup photos, chats, and the bank or UPI details you enter for withdrawals. We use them to arrange pickups, pay you and help you.
 
-We share your name, address and phone number only with the collector assigned to your pickup.
+Your location is read only while the app is open, when you set a pickup address. The app works without it: you can type the address or move the pin.
 
-You can ask us to delete your account and data at any time from Help & support.
+Your name, address, phone number and photos are shared with the collector assigned to your pickup. Razorpay processes payments, Google provides maps and notifications, and OpenStreetMap turns a map point into an address. We do not sell your data.
 
-[FULL PRIVACY POLICY TO BE PROVIDED BY SCRAPTOX]`;
+You can delete your account and personal data at any time: Profile, then Delete account. We keep payment and order amounts where the law requires it.
 
-export function LegalScreen({ route }: P<'Legal'>) {
+Questions: Scraptoxwork@gmail.com`;
+
+const PRIVACY_URL = 'https://scraptox.com/privacy-policy';
+const TERMS_URL = 'https://scraptox.com/terms-conditions';
+
+export function LegalScreen({ navigation, route }: P<'Legal'>) {
   const terms = route.params.kind === 'terms';
   return (
     <Screen>
       <AppBar title={terms ? 'Terms & conditions' : 'Privacy policy'} />
       <ScrollView contentContainerStyle={{ padding: 20 }}>
         <T size={14} color={colors.ink2} lh={22}>{terms ? TERMS : PRIVACY}</T>
+        <Button label={terms ? 'Read the full terms' : 'Read the full privacy policy'} variant="outline" style={{ marginTop: 20 }} onPress={() => Linking.openURL(terms ? TERMS_URL : PRIVACY_URL).catch(() => {})} />
+        {terms ? <Button label="Privacy policy" variant="ghost" onPress={() => navigation.push('Legal', { kind: 'privacy' })} /> : null}
       </ScrollView>
     </Screen>
   );

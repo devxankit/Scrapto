@@ -8,6 +8,9 @@ import logger from '../utils/logger.js';
 import { USER_ROLES } from '../config/constants.js';
 import { isProduction } from '../config/env.js';
 import { asString } from '../utils/security.js';
+import { deleteAccount } from '../services/accountDeletionService.js';
+import { disconnectUser } from '../services/socketService.js';
+import { recordAudit } from '../services/auditService.js';
 
 const OTP_SELECT = '+phoneVerificationOTP +otpExpiresAt +otpAttempts +otpLastSentAt +otpSendWindowStart +otpSendCount';
 const LOCK_SELECT = '+failedLoginAttempts +lockUntil';
@@ -477,4 +480,37 @@ export const logout = asyncHandler(async (req, res) => {
   }
 
   sendSuccess(res, 'Logged out successfully');
+});
+
+// @desc    Delete own account and personal data (users and partners)
+// @route   POST /api/v1/auth/delete-account
+// @access  Private
+// Body: { confirm: "DELETE", forfeitBalance?: true }
+export const deleteOwnAccount = asyncHandler(async (req, res) => {
+  if (req.body?.confirm !== 'DELETE') {
+    return sendError(res, 'Please confirm that you want to delete your account.', 400, 'CONFIRMATION_REQUIRED');
+  }
+
+  let result;
+  try {
+    result = await deleteAccount(
+      { id: req.user.id, role: req.user.role },
+      { forfeitBalance: req.body.forfeitBalance === true }
+    );
+  } catch (error) {
+    if (error.isOperational) return sendError(res, error.message, error.statusCode, error.code);
+    throw error;
+  }
+
+  await disconnectUser(req.user.id);
+  await recordAudit({
+    actorId: req.user.id,
+    actorRole: req.user.role,
+    action: 'ACCOUNT_DELETED_BY_OWNER',
+    targetType: 'User',
+    targetId: req.user.id,
+    metadata: { forfeitedBalance: result.balance }
+  });
+
+  sendSuccess(res, 'Your account and personal data have been deleted.');
 });

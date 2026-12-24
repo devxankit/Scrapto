@@ -5,6 +5,7 @@
  */
 import React, { useEffect, useState } from 'react';
 import { Image, ScrollView, View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Camera, Check, CircleAlert, Clock, IdCard, ImagePlus, LogOut, ShieldCheck, Ticket, UserRound } from 'lucide-react-native';
 import T from '../components/T';
@@ -14,7 +15,7 @@ import { IconBadge } from '../components/brand';
 import { colors, radius } from '../theme';
 import { api, postForm } from '../api/client';
 import { useQuery } from '../hooks/useQuery';
-import { Plan, useStore } from '../store/AppStore';
+import { Plan, planTitle, useStore } from '../store/AppStore';
 import { images } from '../data/catalog';
 import { dateLabel, inr } from '../utils/format';
 import { Photo, pickPhotos, takePhoto } from '../utils/media';
@@ -31,8 +32,9 @@ const PLAN_IMAGE: Record<string, any> = { planSilver: images.planSilver, planGol
 
 function LogoutLink() {
   const { logout } = useStore();
+  const nav = useNavigation();
   return (
-    <Pressable onPress={() => Alert.alert('Log out?', 'You can log in again with your mobile number.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Log out', style: 'destructive', onPress: logout }])} accessibilityRole="button" hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, padding: 6 }}>
+    <Pressable onPress={() => Alert.alert('Log out?', 'You can log in again with your mobile number.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Delete account', onPress: () => nav.navigate('DeleteAccount') }, { text: 'Log out', style: 'destructive', onPress: logout }])} accessibilityRole="button" hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, padding: 6 }}>
       <LogOut size={16} color={colors.muted} />
       <T size={13} w="bold" color={colors.muted}>Log out</T>
     </Pressable>
@@ -254,10 +256,9 @@ const per = (p: Plan) => (p.durationType === 'quarterly' ? '/ 3 months' : p.dura
 export function PlansScreen({ navigation, route }: P<'Plans'>) {
   const wanted = route.params?.planId;
   const { user, refreshMe } = useStore();
-  const [kind, setKind] = useState<'general' | 'market_price'>('general');
-  const q = useQuery<{ plans: Plan[] }>('/subscriptions/plans', { type: kind });
+  const q = useQuery<{ plans: Plan[] }>('/subscriptions/plans', { type: 'general' });
   const plans = q.data?.plans ?? [];
-  const current = kind === 'general' ? user?.subscription : user?.marketSubscription;
+  const current = user?.subscription;
   const [sel, setSel] = useState<string | null>(null);
   const [code, setCode] = useState('');
   const [coupon, setCoupon] = useState<{ code: string; discount: number; finalAmount: number } | null>(null);
@@ -298,13 +299,13 @@ export function PlansScreen({ navigation, route }: P<'Plans'>) {
       const o = await api('/subscriptions/subscribe', { method: 'POST', body: { planId: plan._id, couponCode: coupon?.code } });
       // If plan requires payment verification with Razorpay
       if (!o.data?.subscription && o.data?.razorpayOrderId) {
-        const paid = await openRazorpay({ keyId: o.data.keyId, orderId: o.data.razorpayOrderId, amountPaise: o.data.amount, description: `${plan.name} plan`, prefill: { name: user?.name, email: user?.email, contact: user?.phone } });
+        const paid = await openRazorpay({ keyId: o.data.keyId, orderId: o.data.razorpayOrderId, amountPaise: o.data.amount, description: planTitle(plan.name), prefill: { name: user?.name, email: user?.email, contact: user?.phone } });
         await api('/subscriptions/verify-payment', { method: 'POST', body: { planId: plan._id, couponCode: coupon?.code, ...paid } });
       }
       setPayOpen(false);
       const me = await refreshMe();
-      if (!onboarding || kind === 'market_price') {
-        Alert.alert(`${plan.name} plan active`, me?.subscription?.expiryDate ? `Valid till ${dateLabel((kind === 'general' ? me.subscription : me.marketSubscription)?.expiryDate)}.` : 'Your plan is active.');
+      if (!onboarding) {
+        Alert.alert(`${planTitle(plan.name)} active`, me?.subscription?.expiryDate ? `Valid till ${dateLabel(me.subscription.expiryDate)}.` : 'Your plan is active.');
         if (navigation.canGoBack()) navigation.goBack();
       }
     } catch (e: any) {
@@ -318,22 +319,15 @@ export function PlansScreen({ navigation, route }: P<'Plans'>) {
     <Screen>
       <AppBar title={onboarding ? 'Choose a plan' : 'Plans'} back={inMain(user) && navigation.canGoBack()} right={onboarding ? <LogoutLink /> : undefined}>
         {onboarding ? <OnboardSteps at={2} /> : null}
-        <View style={{ flexDirection: 'row', backgroundColor: colors.bg, borderRadius: radius.md, padding: 4 }}>
-          {([['general', 'Pickup plans'], ['market_price', 'Market price add-on']] as const).map(([k, l]) => (
-            <Pressable key={k} onPress={() => setKind(k)} accessibilityRole="tab" accessibilityState={{ selected: kind === k }} style={{ flex: 1, height: 38, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', backgroundColor: kind === k ? colors.white : 'transparent' }}>
-              <T size={13} w={kind === k ? 'extrabold' : 'semibold'} color={kind === k ? colors.deep : colors.muted}>{l}</T>
-            </Pressable>
-          ))}
-        </View>
       </AppBar>
       <ScrollView contentContainerStyle={{ padding: 12, gap: 8 }} keyboardShouldPersistTaps="handled">
         <T size={13} color={colors.muted} lh={19}>
-          {kind === 'general' ? 'A plan is needed to accept pickups. Gold and Platinum also let you bid on bulk lots.' : 'Optional add-on: daily mandi rates so you know what to pay and where to sell.'}
+          A plan is needed to accept pickups. Each plan lists its pickup and bulk-lot limits.
         </T>
         {current?.status === 'active' ? (
           <Card tone="green" style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <ShieldCheck size={18} color={colors.deep} />
-            <T size={13} w="bold" color={colors.deep} style={{ flex: 1 }}>{`${current.plan?.name ?? 'Plan'} active till ${dateLabel(current.expiryDate)}`}</T>
+            <T size={13} w="bold" color={colors.deep} style={{ flex: 1 }}>{`${planTitle(current.plan?.name)} active till ${dateLabel(current.expiryDate)}`}</T>
           </Card>
         ) : null}
         {q.loading && !plans.length ? <Loading /> : null}
@@ -392,7 +386,7 @@ export function PlansScreen({ navigation, route }: P<'Plans'>) {
           <View style={{ gap: 14 }}>
             <Card style={{ gap: 8 }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                <T size={14} w="bold">{`${plan.name} plan`}</T>
+                <T size={14} w="bold">{planTitle(plan.name)}</T>
                 <T size={14} w="bold" raw>{inr(plan.price)}</T>
               </View>
               {coupon ? (

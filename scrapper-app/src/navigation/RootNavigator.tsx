@@ -18,7 +18,7 @@ import { JobsScreen, JobScreen } from '../screens/jobs';
 import { MarketScreen, LotScreen } from '../screens/market';
 import { ChatsScreen, ChatThreadScreen } from '../screens/chat';
 import { WalletScreen, WithdrawScreen, EarningsScreen } from '../screens/wallet';
-import { ProfileScreen, EditProfileScreen, ReferScreen, LeaderboardScreen, HelpScreen, LegalScreen, SettingsLanguageScreen } from '../screens/profile';
+import { ProfileScreen, EditProfileScreen, ReferScreen, LeaderboardScreen, HelpScreen, LegalScreen, DeleteAccountScreen, SettingsLanguageScreen } from '../screens/profile';
 
 export type TabParams = { Home: undefined; Market: undefined; Jobs: undefined; Wallet: undefined; Profile: undefined };
 
@@ -46,6 +46,7 @@ export type RootParams = {
   Leaderboard: undefined;
   Help: undefined;
   Legal: { kind: 'terms' | 'privacy' };
+  DeleteAccount: undefined;
   SettingsLanguage: undefined;
 };
 
@@ -151,6 +152,7 @@ export default function RootNavigator() {
             {onboardOrder.map((n) => <Stack.Screen key={n} name={n} component={onboardScreens[n]} />)}
             <Stack.Screen name="Help" component={HelpScreen} />
             <Stack.Screen name="Legal" component={LegalScreen} />
+            <Stack.Screen name="DeleteAccount" component={DeleteAccountScreen} />
           </>
         ) : (
           <>
@@ -172,6 +174,7 @@ export default function RootNavigator() {
             <Stack.Screen name="Leaderboard" component={LeaderboardScreen} />
             <Stack.Screen name="Help" component={HelpScreen} />
             <Stack.Screen name="Legal" component={LegalScreen} />
+            <Stack.Screen name="DeleteAccount" component={DeleteAccountScreen} />
             <Stack.Screen name="SettingsLanguage" component={SettingsLanguageScreen} />
           </>
         )}

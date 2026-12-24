@@ -9,6 +9,7 @@ import {
   sendLoginOTP,
   refreshToken,
   logoutAll,
+  deleteOwnAccount,
   logout
 } from '../controllers/authController.js';
 import { protect } from '../middleware/auth.js';
@@ -44,5 +45,6 @@ router.get('/me', protect, getMe);
 router.put('/profile', protect, updateProfile);
 router.post('/logout', protect, logout);
 router.post('/logout-all', protect, logoutAll);
+router.post('/delete-account', protect, deleteOwnAccount);
 
 export default router;

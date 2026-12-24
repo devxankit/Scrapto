@@ -93,14 +93,14 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace "com.scrapto.partner"
+    namespace "com.scraptox.partner"
     defaultConfig {
-        applicationId "com.scrapto.partner"
+        applicationId "com.scraptox.partner"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 3
-        versionName "2.0.0"
-        manifestPlaceholders = [MAPS_API_KEY: secretProps.getProperty("MAPS_API_KEY", "")]
+        versionCode 1
+        versionName "1.0.0"
+        manifestPlaceholders = [MAPS_API_KEY: secretProps.getProperty("MAPS_API_KEY") ?: findProperty("MAPS_API_KEY") ?: ""]
     }
     signingConfigs {
         debug {
@@ -120,9 +120,13 @@ android {
     }
     buildTypes {
         debug {
+            // Metro and the dev backend are plain http.
+            manifestPlaceholders.usesCleartext = "true"
             signingConfig signingConfigs.debug
         }
         release {
+            // Release builds talk to https://scraptox.com only.
+            manifestPlaceholders.usesCleartext = "false"
             // Caution! In production, you need to generate your own keystore file.
             // see https://reactnative.dev/docs/signed-apk-android.
             signingConfig keystorePropsFile.exists() ? signingConfigs.release : signingConfigs.debug

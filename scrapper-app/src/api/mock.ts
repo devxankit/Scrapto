@@ -54,8 +54,7 @@ const isPc = (category: string) => priceOf(category)?.unit === 'pc';
 const PLANS = [
   { _id: 'plan_silver', name: 'Silver', description: 'For part-time collectors', price: 199, currency: 'INR', duration: 1, durationType: 'monthly', features: ['Up to 5 pickups a day', 'Requests within 10 km', 'Partner wallet and payouts'], maxPickups: 150, maxMarketplaceRequests: 0, isPopular: false, sortOrder: 1, type: 'general', image: 'planSilver' },
   { _id: 'plan_gold', name: 'Gold', description: 'For full-time collectors', price: 499, currency: 'INR', duration: 1, durationType: 'monthly', features: ['Unlimited pickups', 'Requests within 25 km', 'Bid on bulk marketplace lots', 'Priority support'], maxPickups: null, maxMarketplaceRequests: 20, isPopular: true, sortOrder: 2, type: 'general', image: 'planGold' },
-  { _id: 'plan_platinum', name: 'Platinum', description: 'For scrap businesses', price: 1299, currency: 'INR', duration: 3, durationType: 'quarterly', features: ['Everything in Gold', 'Requests within 40 km', 'Unlimited marketplace bids', 'Daily market-price alerts'], maxPickups: null, maxMarketplaceRequests: null, isPopular: false, sortOrder: 3, type: 'general', image: 'planPlatinum' },
-  { _id: 'plan_market', name: 'Market price alerts', description: 'Daily mandi rates for metals, paper and plastic in your city', price: 99, currency: 'INR', duration: 1, durationType: 'monthly', features: ['Morning rate alerts', 'Rate trends for 30 days', 'Best-buyer suggestions'], maxPickups: null, maxMarketplaceRequests: null, isPopular: false, sortOrder: 4, type: 'market_price', image: 'planGold' },
+  { _id: 'plan_platinum', name: 'Platinum', description: 'For scrap businesses', price: 1299, currency: 'INR', duration: 3, durationType: 'quarterly', features: ['Everything in Gold', 'Requests within 40 km', 'Unlimited marketplace bids'], maxPickups: null, maxMarketplaceRequests: null, isPopular: false, sortOrder: 3, type: 'general', image: 'planPlatinum' },
 ];
 
 const COUPONS: Record<string, number> = { PARTNER50: 50, FIRST100: 100 };
@@ -287,7 +286,7 @@ function tick(d: Db, me: any) {
 }
 
 const subView = (s: any) => (s?.planId ? { ...s, plan: PLANS.find((p) => p._id === s.planId) ?? null } : s);
-const meView = (me: any) => ({ ...me, subscription: subView(me.subscription), marketSubscription: subView(me.marketSubscription) });
+const meView = (me: any) => ({ ...me, subscription: subView(me.subscription) });
 
 function addPeriod(start: number, p: any) {
   const d = new Date(start);
@@ -380,7 +379,7 @@ export async function mockApi(path: string, { method = 'GET', body = {}, query =
         vehicleInfo: draft.vehicleInfo ?? { type: 'auto', number: '', capacity: 300 }, services: draft.services?.length ? draft.services : ['scrap_pickup'],
         city: draft.city || 'Gurugram', heardFrom: draft.heardFrom ?? null, referredBy: draft.referralCode || null,
         referralCode: `SCRAP-${initials}${b.phone.slice(-2)}`, isOnline: false, rating: 4.8, totalRatings: 0, totalPickups: 0,
-        kyc: { status: 'not_submitted' }, subscription: { status: 'none' }, marketSubscription: { status: 'none' },
+        kyc: { status: 'not_submitted' }, subscription: { status: 'none' },
         liveLocation: BASE, createdAt: new Date().toISOString(),
       };
       d.users[b.phone] = u;
@@ -443,7 +442,7 @@ export async function mockApi(path: string, { method = 'GET', body = {}, query =
 
   /* ---------- subscriptions */
   if (p === '/subscriptions/plans') return ok('Plans fetched', { plans: PLANS.filter((x) => x.type === (q.type || 'general')) });
-  if (p === '/subscriptions/my-subscription') return ok('Subscription fetched', { subscription: subView(me.subscription), marketSubscription: subView(me.marketSubscription) });
+  if (p === '/subscriptions/my-subscription') return ok('Subscription fetched', { subscription: subView(me.subscription) });
   if (p === '/subscriptions/validate-coupon' && method === 'POST') {
     const plan = PLANS.find((x) => x._id === b.planId);
     const code = String(b.code ?? '').trim().toUpperCase();
@@ -460,7 +459,7 @@ export async function mockApi(path: string, { method = 'GET', body = {}, query =
   if (p === '/subscriptions/verify-payment' && method === 'POST') {
     const plan = PLANS.find((x) => x._id === b.planId);
     if (!plan) throw new MockError('Plan not found', 404);
-    const key = plan.type === 'market_price' ? 'marketSubscription' : 'subscription';
+    const key = 'subscription';
     const cur = me[key];
     const from = cur?.status === 'active' && cur.planId === plan._id ? Date.parse(cur.expiryDate) : Date.now();
     me[key] = { status: 'active', planId: plan._id, startDate: new Date().toISOString(), expiryDate: addPeriod(from, plan), usedPickups: cur?.planId === plan._id ? cur.usedPickups ?? 0 : 0, amountPaid: priceAfterCoupon(plan, b.couponCode) };

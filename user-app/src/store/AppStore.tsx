@@ -54,6 +54,7 @@ type Store = {
   verifyOtp: (phone: string, otp: string, profile?: { name: string; email?: string; referralCode?: string; heardFrom?: string }) => Promise<void>;
   updateProfile: (p: { name: string; email?: string }) => Promise<void>;
   logout: () => Promise<void>;
+  deleteAccount: (forfeitBalance: boolean) => Promise<void>;
   resetDemo: () => Promise<void>;
   prices: Price[];
   loadPrices: () => Promise<void>;
@@ -207,6 +208,13 @@ export function AppStoreProvider({ children }: { children: React.ReactNode }) {
     await signedOut();
   }, [signedOut]);
 
+  /** Erases the account on the server, then signs out. Rejects with code WALLET_BALANCE when money is left. */
+  const deleteAccount = useCallback(async (forfeitBalance: boolean) => {
+    await api('/auth/delete-account', { method: 'POST', body: { confirm: 'DELETE', forfeitBalance } });
+    await stopPush();
+    await signedOut();
+  }, [signedOut]);
+
   const resetDemo = useCallback(async () => {
     await resetMock();
     await signedOut();
@@ -235,8 +243,8 @@ export function AppStoreProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const value = useMemo<Store>(
-    () => ({ ready, user, lang, setLang, requestOtp, registerUser, verifyOtp, updateProfile, logout, resetDemo, prices, loadPrices, addresses, loadAddresses, saveAddress, deleteAddress, draft, setDraft, resetDraft }),
-    [ready, user, lang, setLang, requestOtp, registerUser, verifyOtp, updateProfile, logout, resetDemo, prices, loadPrices, addresses, loadAddresses, saveAddress, deleteAddress, draft, setDraft, resetDraft],
+    () => ({ ready, user, lang, setLang, requestOtp, registerUser, verifyOtp, updateProfile, logout, deleteAccount, resetDemo, prices, loadPrices, addresses, loadAddresses, saveAddress, deleteAddress, draft, setDraft, resetDraft }),
+    [ready, user, lang, setLang, requestOtp, registerUser, verifyOtp, updateProfile, logout, deleteAccount, resetDemo, prices, loadPrices, addresses, loadAddresses, saveAddress, deleteAddress, draft, setDraft, resetDraft],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

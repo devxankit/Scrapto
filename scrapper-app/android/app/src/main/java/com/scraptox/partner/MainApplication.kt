@@ -1,4 +1,4 @@
-package com.scrapto.app
+package com.scraptox.partner
 
 import android.app.Application
 import com.facebook.react.PackageList

@@ -103,7 +103,7 @@ export function HomeScreen() {
               <T size={14} w="bold" color={colors.white} numberOfLines={1}>
                 {live.status === 'in_progress'
                   ? live.tracking?.arrived ? `${firstName(live.scrapper?.name)} is at your door` : `${firstName(live.scrapper?.name)} arrives in ${live.tracking?.etaMin ?? 8} min`
-                  : live.status === 'confirmed' ? `${live.scrapper?.name} will pick up` : 'Usually takes under a minute'}
+                  : live.status === 'confirmed' ? `${live.scrapper?.name} will pick up` : 'Looking for a collector near you'}
               </T>
             </View>
             <View style={{ backgroundColor: colors.primary, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8 }}>
@@ -380,7 +380,7 @@ export function PricesScreen({ navigation }: P<'Prices'>) {
   const list = prices.filter((p) => p.category.toLowerCase().includes(q.trim().toLowerCase()));
   return (
     <Screen>
-      <AppBar title="Market rates" subtitle="Updated today, 9:00 AM · Delhi NCR">
+      <AppBar title="Market rates" subtitle="Current Scraptox rates">
         <View style={{ height: 44, borderRadius: radius.md, backgroundColor: colors.bg, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14 }}>
           <Search size={18} color={colors.muted} />
           <TextInput value={q} onChangeText={setQ} placeholder="Search a material" placeholderTextColor={colors.faint} style={{ flex: 1, fontFamily: 'PlusJakartaSans-SemiBold', fontSize: 14, color: colors.ink, paddingVertical: 0 }} />
